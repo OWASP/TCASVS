@@ -32,6 +32,7 @@ Thick clients must avoid deprecated cryptographic primitives and enforce minimum
 | V5.3.1 | Verify that the thick client does not use cryptographic protocols or algorithms that are widely considered deprecated or insecure (e.g., DES, 3DES, RC4, MD5, SHA-1 for signing). | 1 | TASVS |
 | V5.3.2 | Verify that only approved ciphers and authenticated encryption modes (e.g., AES-GCM, ChaCha20-Poly1305) are used, and insecure block modes (e.g., ECB) or weak padding schemes (e.g., PKCS#1 v1.5) are not used. | 1 | New |
 | V5.3.3 | Verify that all cryptographic primitives utilize a minimum of 128 bits of security based on the algorithm, key size, and configuration. | 2 | New |
+| V5.3.4 | Verify that nonces, initialization vectors, and other single-use cryptographic values are never reused with the same encryption key across operations or application restarts, and are generated using a method appropriate for the algorithm in use. | 2 | New |
 
 ## V5.4 Random Values
 
@@ -52,6 +53,7 @@ Cryptographic keys require protection throughout their lifecycle. Thick clients 
 | V5.5.2 | Verify that the thick client does not rely on symmetric cryptography with hardcoded keys as a sole method of encryption, and that keys are not extractable from the binary. | 1 | TASVS |
 | V5.5.3 | Verify that cryptographic keys stored locally are protected using platform-provided secure storage mechanisms (e.g., Windows DPAPI, macOS Keychain, Linux kernel keyring) rather than plaintext files or application-level obfuscation. | 1 | New |
 | V5.5.4 | Verify that cryptographic keys are protected in memory during runtime, using techniques such as zeroing after use, avoiding swap/page-out of key material, or leveraging hardware-backed key isolation where available. | 3 | New |
+| V5.5.5 | Verify that when cryptographic keys are derived from passwords, passphrases, or PINs, the thick client uses an approved key derivation function (e.g., Argon2id, scrypt, or PBKDF2) configured with a unique cryptographic salt and an appropriate work factor to resist offline brute-force attacks. | 2 | New |
 
 ## V5.6 Transport Cryptography
 
@@ -73,5 +75,6 @@ For more information, see:
 * [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
 * [OWASP Transport Layer Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html)
 * [OWASP Key Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html)
+* [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 * [CWE-310 — Cryptographic Issues](https://cwe.mitre.org/data/definitions/310.html)
 * [CWE-327 — Use of a Broken or Risky Cryptographic Algorithm](https://cwe.mitre.org/data/definitions/327.html)
