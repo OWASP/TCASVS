@@ -18,6 +18,7 @@ This section addresses the integrity of the build pipeline and third-party depen
 | V2.1.6 | Verify that production builds do not contain debug symbols, verbose error strings, or embedded developer credentials. | 1 | New |
 | V2.1.7 | Verify that released binaries and installers are code-signed with a valid, non-expired certificate, and that the signing key is protected by hardware (HSM or equivalent). | 2 | New |
 | V2.1.8 | Verify that the build system is protected against dependency confusion attacks by pinning dependencies with integrity hashes and using private registry priority for internal packages. | 2 | New |
+| V2.1.9 | Verify that application source code and build configurations do not contain hardcoded secrets (such as API keys, connection strings, code-signing or notarization credentials, symbol-server tokens, or package-registry credentials), and that build-time secrets are injected ephemerally from a dedicated secrets management solution. | 2 | New |
 
 ## V2.2 Environment Hardening
 
