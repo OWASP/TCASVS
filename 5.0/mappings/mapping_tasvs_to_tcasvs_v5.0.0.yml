@@ -448,6 +448,12 @@ new-V2.1.8:
   cwe: 427
   rationale: "Gap: supply chain attack vector; aligns with ASVS 15.2.4"
 
+new-V2.1.9:
+  action: add
+  tcasvs-id: V2.1.9
+  cwe: 798
+  rationale: "Gap: Issue #15 / ASVS 13.3.1; prohibits hardcoded secrets in source or build configs and requires ephemeral build-time secret injection"
+
 new-V2.2.2:
   action: add
   tcasvs-id: V2.2.2
