@@ -1,0 +1,29 @@
+{
+  "version": "0.2",
+  "language": "en,en-GB",
+  "ignorePaths": [
+    "**/archive/**",
+    "**/0x92-Appendix-C_Contributors.md",
+    "**/LICENSE.md",
+    "**/leaders.md"
+  ],
+  "ignoreRegExpList": [
+    "/```[\\s\\S]*?```/g",
+    "/`[^`\\r\\n]+`/g",
+    "/\\\\[a-zA-Z]+(?:\\{[^}]*\\})?/g",
+    "/https?:\\/\\/[^\\s)>\"']+/g",
+    "/(?:^|[\\s(,])--?[a-zA-Z][a-zA-Z0-9_=,-]+/g"
+  ],
+  "dictionaries": [
+    "en_US",
+    "en-gb",
+    "softwareTerms",
+    "local-custom"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "local-custom",
+      "path": "./local-custom.txt"
+    }
+  ]
+}

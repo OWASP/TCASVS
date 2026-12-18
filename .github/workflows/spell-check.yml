@@ -1,0 +1,40 @@
+name: Spell Check Markdown
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.md'
+      - '.github/workflows/spell-check.yml'
+      - '.github/workflows/config/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**/*.md'
+      - '.github/workflows/spell-check.yml'
+      - '.github/workflows/config/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  spellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Run cspell on Markdown files
+        run: npx --yes cspell@10 --no-progress --config .github/workflows/config/cspell.json "**/*.md"
