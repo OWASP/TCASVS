@@ -30,13 +30,21 @@ import os
 import re
 import json
 import csv
-from xml.sax.saxutils import escape
-from dicttoxml2 import dicttoxml
 
 try:
     from StringIO import StringIO
 except ImportError:
     from io import StringIO
+
+
+def _strip_yaml_scalar(raw):
+    """Strip surrounding single or double YAML quotes and unescape inner quotes."""
+    val = raw.strip()
+    if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+        return val[1:-1].replace(r'\"', '"').replace(r"\\", "\\").strip()
+    if len(val) >= 2 and val[0] == "'" and val[-1] == "'":
+        return val[1:-1].replace("''", "'").strip()
+    return val
 
 
 class TCASVS:
@@ -62,17 +70,6 @@ class TCASVS:
         self._parse_version()
         self._parse_chapters()
 
-    def get_prefix(self):
-        """Return localized chapter/requirement prefixes when needed (ASVS convention)."""
-        prefix_char1 = prefix_char2 = "V"
-        prefix_char1_b = ""
-        lang_code = os.path.basename(os.path.normpath(self.language)).lower()
-        if lang_code == "ar":
-            prefix_char1 = "ت"
-            prefix_char1_b = ":"
-            prefix_char2 = "ق"
-        return prefix_char1, prefix_char2, prefix_char1_b
-
     def _is_english(self):
         lang_code = os.path.basename(os.path.normpath(self.language)).lower()
         return lang_code == "en"
@@ -83,13 +80,15 @@ class TCASVS:
             return
 
         header_path = os.path.join(self.language, "0x00-Header.yaml")
-        title_regex = re.compile(r'^\s*title:\s*"?([^"\r\n]+)"?\s*$')
+        title_regex = re.compile(r"^\s*title:\s*(.+?)\s*$")
         if os.path.exists(header_path):
             with open(header_path, encoding="utf8") as f:
                 for line in f:
                     m = title_regex.match(line)
                     if m:
-                        self.standard["Name"] = m.group(1).strip()
+                        parsed_title = _strip_yaml_scalar(m.group(1))
+                        if parsed_title:
+                            self.standard["Name"] = parsed_title
                         break
 
         frontispiece = os.path.join(self.language, "0x01-Frontispiece.md")
@@ -126,24 +125,18 @@ class TCASVS:
 
     def _parse_chapters(self):
         """Parse all chapter files matching the 0xNN-V pattern."""
-        prefix_char1, prefix_char2, prefix_char1_b = self.get_prefix()
-        ch_prefix_pattern = f"(?:V|{re.escape(prefix_char1)})"
-        req_prefix_pattern = f"(?:V|{re.escape(prefix_char2)})"
-
-        # Regex for the TCASVS table format:
+        # Regex for the TCASVS table format (supports escaped pipes \| inside Description):
         # | V1.2.3 | Description text | 1 | TASVS |
         req_regex = re.compile(
-            rf"^\|\s*{req_prefix_pattern}([\d.]+)\s*\|"  # ID (e.g., V1.2.3)
-            r"\s*(.*?)\s*\|"                             # Description
-            r"\s*([123]?)\s*\|"                         # Level (1, 2, 3, or blank)
+            r"^\|\s*V(\d+\.\d+\.\d+)\s*\|"       # ID (e.g., V1.2.3)
+            r"\s*((?:\\.|[^|])*?)\s*\|"          # Description (allowing escaped \|)
+            r"\s*([123]?)\s*\|"                  # Level (1, 2, 3, or blank)
         )
 
-        chapter_heading_regex = re.compile(
-            rf"^#\s+{ch_prefix_pattern}(\d+){re.escape(prefix_char1_b)}\s+(.*)"
-        )
-        section_regex = re.compile(rf"^##\s+{req_prefix_pattern}(\d+)\.(\d+)\s+[—–-]\s+(.*)")
+        chapter_heading_regex = re.compile(r"^#\s+V(\d+)\s+(.*)")
+        section_regex = re.compile(r"^##\s+V(\d+)\.(\d+)\s+[—–-]\s+(.*)")
         # Also match section headings without dash: ## V2.1 Section Name
-        section_regex_alt = re.compile(rf"^##\s+{req_prefix_pattern}(\d+)\.(\d+)\s+(.*)")
+        section_regex_alt = re.compile(r"^##\s+V(\d+)\.(\d+)\s+(.*)")
         filename_regex = re.compile(r"0x\d{2}-(V(\d+))-(.*)\.md$")
 
         for file in sorted(os.listdir(self.language)):
@@ -190,7 +183,7 @@ class TCASVS:
                     req_match = req_regex.match(line)
                     if req_match and current_section is not None:
                         req_id = req_match.group(1)
-                        description = req_match.group(2).strip()
+                        description = req_match.group(2).strip().replace(r"\|", "|")
                         level_str = req_match.group(3).strip()
 
                         # Derive per-level applicability from the single
@@ -266,20 +259,33 @@ class TCASVS:
 
     def to_xml(self):
         """Export as XML."""
+        try:
+            from dicttoxml2 import dicttoxml
+        except ImportError as exc:
+            raise ImportError(
+                "XML export requires 'dicttoxml2'. Install with: pip install -r 5.0/tools/requirements.txt"
+            ) from exc
         xml_str = dicttoxml(self.standard, custom_root="tcasvs", attr_type=False)
         return xml_str.decode("utf-8")
 
     def verify_json(self, json_str):
-        """Verify JSON output is valid and contains expected structure."""
+        """Verify JSON output is valid and contains expected non-empty structure."""
         try:
             data = json.loads(json_str)
-            assert "Requirements" in data
-            assert len(data["Requirements"]) > 0
+            assert data.get("Version"), "Missing standard Version"
+            assert "Requirements" in data and len(data["Requirements"]) > 0, "No chapters found"
+            for chapter in data["Requirements"]:
+                assert chapter.get("Name", "").strip(), f"Empty chapter Name for {chapter.get('Shortcode', '?')}"
+                assert len(chapter.get("Items", [])) > 0, f"No sections in {chapter.get('Shortcode', '?')}"
+                for section in chapter["Items"]:
+                    assert section.get("Name", "").strip(), f"Empty section Name for {section.get('Shortcode', '?')}"
+                    assert len(section.get("Items", [])) > 0, f"No requirements in {section.get('Shortcode', '?')}"
             total_reqs = sum(
                 len(req["Items"])
                 for chapter in data["Requirements"]
                 for req in chapter["Items"]
             )
+            assert total_reqs > 0, "No requirements parsed"
             return f"OK: {len(data['Requirements'])} chapters, {total_reqs} requirements"
         except (json.JSONDecodeError, AssertionError, KeyError) as e:
             return f"FAIL: {e}"

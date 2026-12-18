@@ -24,6 +24,86 @@ if hasattr(sys.stdout, "reconfigure"):
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 CHAPTER_ORD_RE = re.compile(r"^V(\d+)\b")
 SECTION_ORD_RE = re.compile(r"^V(\d+\.\d+)\b")
+SEPARATOR_CELL_RE = re.compile(r"^:?-{1,}:?$")
+
+
+def _split_pipe_row(stripped: str) -> list[str]:
+    placeholder = "\x00PIPE\x00"
+    safe_line = stripped.replace(r"\|", placeholder)
+    parts = [c.strip().replace(placeholder, r"\|") for c in safe_line.split("|")]
+    if parts and parts[0] == "":
+        parts = parts[1:]
+    if parts and parts[-1] == "":
+        parts = parts[:-1]
+    return parts
+
+
+def _extract_tables(text: str) -> list[list[tuple[int, list[str]]]]:
+    tables: list[list[tuple[int, list[str]]]] = []
+    current: list[tuple[int, list[str]]] = []
+    in_code_block = False
+
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        stripped = raw_line.strip()
+        if stripped.startswith("```"):
+            if current:
+                tables.append(current)
+                current = []
+            in_code_block = not in_code_block
+            continue
+        if not in_code_block and stripped.startswith("|"):
+            parts = _split_pipe_row(stripped)
+            if parts:
+                current.append((line_no, parts))
+                continue
+        if current:
+            tables.append(current)
+            current = []
+
+    if current:
+        tables.append(current)
+    return tables
+
+
+def check_tables(original_text: str, translation_text: str) -> tuple[bool, list[str]]:
+    """Verify Markdown pipe tables preserve table count, separator validity, and column counts."""
+    errors: list[str] = []
+    o_tables = _extract_tables(original_text)
+    t_tables = _extract_tables(translation_text)
+
+    if len(o_tables) != len(t_tables):
+        errors.append(
+            f"Markdown table count mismatch: English has {len(o_tables)} table(s), "
+            f"translation has {len(t_tables)}"
+        )
+        return False, errors
+
+    for idx, (o_tbl, t_tbl) in enumerate(zip(o_tables, t_tables), start=1):
+        expected_cols = len(o_tbl[0][1])
+        if len(t_tbl) < 2:
+            t_line = t_tbl[0][0] if t_tbl else "?"
+            errors.append(f"Table #{idx} (line {t_line}): incomplete Markdown table (missing separator row)")
+            continue
+
+        h_line, h_cols = t_tbl[0]
+        s_line, s_cols = t_tbl[1]
+        if len(h_cols) != expected_cols:
+            errors.append(
+                f"Table #{idx} header (line {h_line}): expected {expected_cols} column(s), got {len(h_cols)}"
+            )
+        if len(s_cols) != expected_cols or not all(SEPARATOR_CELL_RE.match(c) for c in s_cols):
+            errors.append(
+                f"Table #{idx} separator (line {s_line}): expected {expected_cols} valid alignment cell(s), "
+                f"got {len(s_cols)}"
+            )
+        for r_line, r_cols in t_tbl[2:]:
+            if len(r_cols) != expected_cols:
+                errors.append(
+                    f"Table #{idx} row (line {r_line}): expected {expected_cols} column(s), "
+                    f"got {len(r_cols)} (check for unescaped '|' or missing '|')"
+                )
+
+    return len(errors) == 0, errors
 
 
 def extract_newlines(text: str) -> list[int]:
@@ -125,6 +205,11 @@ def validate_files(og_path: str, tr_path: str) -> bool:
         for err in heading_errors:
             print(f"   ❌ {err}")
 
+    tables_ok, table_errors = check_tables(original_text, translation_text)
+    if not tables_ok:
+        for err in table_errors:
+            print(f"   ❌ {err}")
+
     orig_newlines = extract_newlines(original_text)
     trans_newlines = extract_newlines(translation_text)
     nl_ok, msg, o_count, t_count = check_newlines(orig_newlines, trans_newlines)
@@ -133,7 +218,16 @@ def validate_files(og_path: str, tr_path: str) -> bool:
         print(f"   ❌ Blank-line mismatch (English: {o_count}, translation: {t_count}): {msg}")
         return False
 
-    if not headings_ok:
+    o_total_lines = len(original_text.splitlines())
+    t_total_lines = len(translation_text.splitlines())
+    if o_total_lines != t_total_lines:
+        print(
+            f"   ❌ Line-count mismatch: English has {o_total_lines} lines, "
+            f"translation has {t_total_lines} lines (avoid hard-wrapping paragraphs or adding extra lines)"
+        )
+        return False
+
+    if not headings_ok or not tables_ok:
         return False
 
     print(f"   ✅ Structure & headings match (blank lines={o_count}, headings={len(extract_headings_and_fences(original_text)[0])})")

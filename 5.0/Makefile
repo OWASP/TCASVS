@@ -10,7 +10,7 @@ DISTDIR := dist
 
 TARGETNAME := OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_
 
-LANGDIRS := $(strip $(shell if [ -n "$$SELECTED_LANGS" ]; then echo $$SELECTED_LANGS; else tr '\r\n' ' ' < languages.txt; fi))
+LANGDIRS := $(patsubst %/,%,$(strip $(shell if [ -n "$$SELECTED_LANGS" ]; then echo $$SELECTED_LANGS; else tr '\r\n' ' ' < languages.txt; fi)))
 
 EXPORT_TOOL := $(TOOLSDIR)/export.py
 TRANSLATION_VALIDATOR := $(TOOLSDIR)/translation_validation/validate_translation.py

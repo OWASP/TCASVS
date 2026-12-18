@@ -18,9 +18,11 @@ case "$TARGET" in
     make clean
     ;;
   5.0 | "")
-    make "${FORMATS:-all}"
+    read -r -a FORMAT_TARGETS <<< "${FORMATS:-all}"
+    make "${FORMAT_TARGETS[@]}"
     ;;
   *)
-    make "${FORMATS:-all}"
+    read -r -a FORMAT_TARGETS <<< "${FORMATS:-all}"
+    make "${FORMAT_TARGETS[@]}"
     ;;
 esac

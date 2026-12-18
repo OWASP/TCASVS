@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - '*.md'
+      - '.github/**/*.md'
       - '5.0/en/**/*.md'
       - '5.0/docs_en/**/*.md'
       - '5.0/mappings/**/*.md'
@@ -16,6 +17,7 @@ on:
       - main
     paths:
       - '*.md'
+      - '.github/**/*.md'
       - '5.0/en/**/*.md'
       - '5.0/docs_en/**/*.md'
       - '5.0/mappings/**/*.md'
@@ -43,4 +45,4 @@ jobs:
           node-version: '24'
 
       - name: Run cspell on English Markdown files
-        run: npx --yes cspell@10 --no-progress --config .github/workflows/config/cspell.json "*.md" "5.0/en/**/*.md" "5.0/docs_en/**/*.md" "5.0/mappings/**/*.md"
+        run: npx --yes cspell@10 --no-progress --config .github/workflows/config/cspell.json "*.md" ".github/**/*.md" "5.0/en/**/*.md" "5.0/docs_en/**/*.md" "5.0/mappings/**/*.md"

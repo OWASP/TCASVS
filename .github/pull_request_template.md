@@ -11,7 +11,7 @@ Closes #... (or Relates to #...)
 
 ## Summary of Changes
 
-- 
+- Describe the changes made in this Pull Request
 
 ## Checklist
 

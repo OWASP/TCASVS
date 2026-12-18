@@ -74,13 +74,13 @@ We welcome community translations of TCASVS 5.0 to make thick client security ve
    - Keep **exact English filenames** (`0x00-Header.yaml`, `0x01-Frontispiece.md`, `0x10-V1-Architecture-and-Threat-Modeling.md`, etc.).
    - Translate prose, headings (keeping `V1`, `V1.1` prefixes), table headers (`| # | Description | Niveau | Source |`), and the **Description** column only.
    - Keep **ID** (`V1.2.3`), **Level** (`1`, `2`, `3`), and **Source** (`TASVS`, `New`) columns identical to `5.0/en/`, and preserve blank-line positions so automated parity checks pass.
-5. **Run automated validation locally**: Before opening a Pull Request, run the validation script from the repository root:
+5. **Run automated validation locally**: Before opening a Pull Request, run the validation script from the repository root (uses the Python standard library; no third-party packages required):
 
-```bash
-python 5.0/tools/translation_validation/validate_translation.py --translated-folder <lang>
-```
+   ```bash
+   python 5.0/tools/translation_validation/validate_translation.py --translated-folder <lang>
+   ```
 
-6. **Open a Pull Request against the `v5.0` branch**: Link your tracking issue in the PR description. Automated CI (`Validate TCASVS Translation`) will verify file completeness, Markdown structure, and 1:1 requirement parity. Once reviewed (ideally with a second native-speaking reviewer), project leaders will merge the translation, add `<lang>` to `5.0/languages.txt`, generate the PDF/DOCX/CSV/JSON/CycloneDX artifacts, and credit all translators in Appendix C and `README.md`.
+6. **Open a Pull Request against the `v5.0` branch**: Link your tracking issue in the PR description. Automated CI (`Validate TCASVS Translation`) will verify file completeness, Markdown structure, 1:1 requirement parity, and full PDF/DOCX/export compilation. Once reviewed (ideally with a second native-speaking reviewer), project leaders will merge the translation, add `<lang>` to `5.0/languages.txt`, publish the artifacts, and credit all translators in Appendix C and `README.md`.
 
 ## Code of Conduct
 

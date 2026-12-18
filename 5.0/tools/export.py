@@ -35,10 +35,10 @@ args = parser.parse_args()
 m = TCASVS(args.language)
 
 if args.verify_only:
-    if args.format == "csv":
-        print(m.verify_csv(m.to_csv()))
-    else:
-        print(m.verify_json(m.to_json()))
+    result = m.verify_csv(m.to_csv()) if args.format == "csv" else m.verify_json(m.to_json())
+    print(result)
+    if not result.startswith("OK:"):
+        sys.exit(1)
 else:
     if args.format == "csv":
         print(m.to_csv(), end="")

@@ -33,6 +33,7 @@ make verify                   # Parse-check requirements and validate translatio
 ## Output Formats
 
 The build system generates per-language outputs in `5.0/dist/<lang>/`:
+
 - **PDF** — For reading and distribution
 - **DOCX** — Editable Word format for review workflows
 - **CSV** — For importing into testing tools and spreadsheets
@@ -41,7 +42,7 @@ The build system generates per-language outputs in `5.0/dist/<lang>/`:
 
 ## Folder Structure
 
-```
+```text
 5.0/
 ├── languages.txt ← Space-separated list of active locale codes (e.g., en fr-ca)
 ├── en/           ← Canonical English Markdown source files
