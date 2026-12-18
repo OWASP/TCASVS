@@ -15,6 +15,7 @@ eisvogel
 Einaras
 exfiltration
 FIPS
+Français
 HKDF
 HMAC
 IDOR

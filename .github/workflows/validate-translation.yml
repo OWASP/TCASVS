@@ -1,0 +1,89 @@
+name: Validate TCASVS Translation
+
+on:
+  pull_request:
+    paths:
+      - '5.0/**'
+      - '!5.0/en/**'
+      - '!5.0/docs_*/**'
+      - '!5.0/images/**'
+      - '!5.0/mappings/**'
+      - '!5.0/templates/**'
+      - '.github/workflows/validate-translation.yml'
+  workflow_dispatch:
+    inputs:
+      translated_folder:
+        description: "Locale folder inside 5.0/ to validate (e.g., 'fr-ca', 'es'). Leave blank to validate all translations."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install export dependencies
+        run: pip install -r 5.0/tools/requirements.txt pyyaml
+
+      - name: Discover target translation locales
+        id: locales
+        env:
+          TARGET_LOCALE: ${{ github.event.inputs.translated_folder }}
+        run: |
+          if [ -n "$TARGET_LOCALE" ]; then
+            CLEAN_LOCALE="${TARGET_LOCALE%/}"
+            echo "list=$CLEAN_LOCALE" >> "$GITHUB_OUTPUT"
+          else
+            DISCOVERED=$(python -c 'from pathlib import Path; import sys; sys.path.insert(0, "5.0/tools/translation_validation"); from validate_translation import discover_locales; print(" ".join(discover_locales(Path("5.0"))))')
+            echo "list=$DISCOVERED" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run translation & exporter validation
+        env:
+          TARGET_LOCALE: ${{ github.event.inputs.translated_folder }}
+          LOCALE_LIST: ${{ steps.locales.outputs.list }}
+        run: |
+          if [ -n "$TARGET_LOCALE" ]; then
+            CLEAN_LOCALE="${TARGET_LOCALE%/}"
+            python 5.0/tools/translation_validation/validate_translation.py --translated-folder "$CLEAN_LOCALE"
+          else
+            python 5.0/tools/translation_validation/validate_translation.py --all
+          fi
+          for loc in $LOCALE_LIST; do
+            (cd 5.0 && python tools/export.py --verify-only --format json --language "$loc")
+            (cd 5.0 && python tools/export.py --verify-only --format csv --language "$loc")
+          done
+
+      - name: Log in to GitHub Container Registry
+        if: steps.locales.outputs.list != ''
+        continue-on-error: true
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (or pull) document builder image
+        if: steps.locales.outputs.list != ''
+        run: docker pull ghcr.io/owasp/tcasvs/documentbuilder:latest || docker build --pull --tag ghcr.io/owasp/tcasvs/documentbuilder:latest ./docker
+
+      - name: Compile translated outputs (PDF, DOCX, structured exports)
+        if: steps.locales.outputs.list != ''
+        env:
+          LOCALE_LIST: ${{ steps.locales.outputs.list }}
+        run: make 5.0 FORMATS=all LANGS="$LOCALE_LIST"

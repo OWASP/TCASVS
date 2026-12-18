@@ -41,6 +41,7 @@ The project is looking for contributors to help with the following tasks:
 - Update existing control group definitions, particularly those ones that:
   - might benefit from code examples and 
   - those that could be elaborated on further in simpler terms to make it more accessible to juniors in our field and developers with less security experience.
+- Translate the standard into your language or peer-review community translations (see [Translation Guidelines](https://github.com/OWASP/TCASVS/blob/main/CONTRIBUTING.md#translations) and [active translation issues](https://github.com/OWASP/TCASVS/issues?q=is%3Aissue+label%3Atranslation)).
 
 ## Special Thanks to Our Contributors
 

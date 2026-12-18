@@ -10,11 +10,20 @@ on:
       - 'Makefile'
       - '.github/workflows/main.yml'
   pull_request:
+    branches:
+      - main
     paths:
       - '5.0/**'
       - 'docker/**'
       - 'Makefile'
       - '.github/workflows/main.yml'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Cut a new v5.0.x GitHub Release even if 5.0/en/ did not change (e.g., after tooling/template fixes)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build:
@@ -49,19 +58,46 @@ jobs:
         name: tcasvs-5.0.0-outputs
         path: 5.0/dist/
 
+    - name: Check if English standard changed
+      id: check_en_changes
+      if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.create_release == true)
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          echo "Manual release requested via workflow_dispatch."
+          echo "SHOULD_RELEASE=true" >> "$GITHUB_ENV"
+        elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+          echo "SHOULD_RELEASE=true" >> "$GITHUB_ENV"
+        else
+          if EN_COUNT=$(gh api "repos/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.sha }}" --jq '[.files[].filename | select(startswith("5.0/en/"))] | length' 2>/dev/null) && [[ "$EN_COUNT" =~ ^[0-9]+$ ]]; then
+            if [ "$EN_COUNT" -gt 0 ]; then
+              echo "SHOULD_RELEASE=true" >> "$GITHUB_ENV"
+            else
+              echo "No changes under 5.0/en/ — skipping semver release creation."
+              echo "SHOULD_RELEASE=false" >> "$GITHUB_ENV"
+            fi
+          else
+            echo "Warning: compare API did not return a numeric count; defaulting SHOULD_RELEASE=true."
+            echo "SHOULD_RELEASE=true" >> "$GITHUB_ENV"
+          fi
+        fi
+
     - name: Fetch the latest release tag
       id: fetch_latest_release
-      if: github.event_name == 'push'
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && env.SHOULD_RELEASE == 'true'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        LATEST_TAG=$(curl -s https://api.github.com/repos/${{ github.repository }}/releases/latest | jq -r .tag_name)
+        LATEST_TAG=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '.tag_name' 2>/dev/null || echo "")
         if [ -z "$LATEST_TAG" ] || [ "$LATEST_TAG" == "null" ]; then
           LATEST_TAG=""
         fi
-        echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+        echo "LATEST_TAG=$LATEST_TAG" >> "$GITHUB_ENV"
 
     - name: Increment version
       id: increment_version
-      if: github.event_name == 'push'
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && env.SHOULD_RELEASE == 'true'
       run: |
         LATEST_TAG=${{ env.LATEST_TAG }}
 
@@ -77,20 +113,20 @@ jobs:
           NEW_TAG="v5.0.0"
         fi
 
-        echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV
+        echo "NEW_TAG=$NEW_TAG" >> "$GITHUB_ENV"
 
     - name: Stage release assets
-      if: github.event_name == 'push'
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && env.SHOULD_RELEASE == 'true'
       run: |
         mkdir -p release-assets
-        cp ./5.0/dist/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.pdf "release-assets/TCASVS-${NEW_TAG}.pdf"
-        cp ./5.0/dist/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.docx "release-assets/TCASVS-${NEW_TAG}.docx"
-        cp ./5.0/dist/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.json "release-assets/TCASVS-${NEW_TAG}.json"
-        cp ./5.0/dist/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.csv "release-assets/TCASVS-${NEW_TAG}.csv"
-        cp ./5.0/dist/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.cdx.json "release-assets/TCASVS-${NEW_TAG}.cdx.json"
+        cp ./5.0/dist/en/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.pdf "release-assets/TCASVS-${NEW_TAG}.pdf"
+        cp ./5.0/dist/en/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.docx "release-assets/TCASVS-${NEW_TAG}.docx"
+        cp ./5.0/dist/en/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.json "release-assets/TCASVS-${NEW_TAG}.json"
+        cp ./5.0/dist/en/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.csv "release-assets/TCASVS-${NEW_TAG}.csv"
+        cp ./5.0/dist/en/OWASP_Thick_Client_Application_Security_Verification_Standard_5.0.0_en.cdx.json "release-assets/TCASVS-${NEW_TAG}.cdx.json"
 
     - name: Create GitHub Release
-      if: github.event_name == 'push'
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && env.SHOULD_RELEASE == 'true'
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |

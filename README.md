@@ -25,6 +25,16 @@ The standard source is available in the [`5.0/en/`](5.0/en/) folder. It includes
 | V5 | [Cryptography](5.0/en/0x14-V5-Cryptography.md) |
 | V6 | [Network Communication](5.0/en/0x15-V6-Network-Communication.md) |
 
+### Translations
+
+Community translations help make the TCASVS accessible to architects, developers, and security testers around the world. While we validate structural and requirement parity automatically, we rely on native speakers in the OWASP community to author, review, and refine translations.
+
+If you would like to contribute a new language, join an in-progress translation team, or help review an existing translation, see the [Translations section of CONTRIBUTING.md](CONTRIBUTING.md#translations) and check [open translation issues](https://github.com/OWASP/TCASVS/issues?q=is%3Aissue+label%3Atranslation).
+
+In-progress translations:
+
+- **Canadian French / Français (Canada) (`fr-ca`)** — initial v5.0 translation in review
+
 ## Project Leaders and Working Group
 
 The project is led by [Dave Hanson](https://github.com/JeffreyShran) and [Samuel Aubert](https://github.com/matreurai), supported by some former and other active AppSec team members at Bentley Systems: [Einaras Bartkus](https://github.com/eb-bsi), [Thomas Chauchefoin](https://www.linkedin.com/in/thomaschauchefoin), and [John Cotter](https://www.linkedin.com/in/john-cotter-40338612/).

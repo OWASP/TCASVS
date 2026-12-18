@@ -1,0 +1,72 @@
+name: Translation Proposal / Coordination
+description: Propose a new language translation of TCASVS or coordinate a multi-contributor translation team
+title: "[Translation] <Language Name> (<locale-code>)"
+labels: ["translation", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make the OWASP TCASVS accessible around the world! Before opening this issue, please [search existing translation issues](https://github.com/OWASP/TCASVS/issues?q=is%3Aissue+label%3Atranslation) so contributors speaking the same language can collaborate rather than duplicate work. See [`CONTRIBUTING.md#translations`](https://github.com/OWASP/TCASVS/blob/main/CONTRIBUTING.md#translations) for full guidelines.
+  - type: input
+    id: language_name
+    attributes:
+      label: Language & Region
+      description: Full human-readable name of the target language (include region if applicable).
+      placeholder: "e.g., Canadian French / Français (Canada), Spanish, Brazilian Portuguese, Japanese"
+    validations:
+      required: true
+  - type: input
+    id: locale_code
+    attributes:
+      label: Locale Folder Code (lowercase BCP-47)
+      description: Lowercase ISO 639-1 or hyphenated regional code used for `5.0/<lang>/` (matching `^[a-z]{2}(-[a-z]{2})?$`).
+      placeholder: "e.g., fr-ca, es, pt-br, ja, zh-cn"
+    validations:
+      required: true
+  - type: input
+    id: target_branch
+    attributes:
+      label: Target Version Branch
+      description: Static TCASVS release branch this translation is based on.
+      value: "v5.0"
+    validations:
+      required: true
+  - type: textarea
+    id: team
+    attributes:
+      label: Coordinators & Reviewers
+      description: List GitHub handles of lead translator(s) and native-speaking peer reviewer(s), or note if you are looking for co-translators/reviewers.
+      placeholder: |
+        - Lead / Coordinator: @username
+        - Co-translators: (welcome!)
+        - Native peer reviewer(s): (looking for 1+ reviewer)
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Chapter & File Progress Checklist
+      description: Track translation and review ownership per file so multiple contributors can work in parallel without merge conflicts.
+      value: |
+        - [ ] Terminology glossary agreed (`0x90-Appendix-A_Glossary.md`)
+        - [ ] `0x00-Header.yaml` & `0x01-Frontispiece.md`
+        - [ ] `0x02-Preface.md` & `0x03-Using-TCASVS.md`
+        - [ ] `0x10-V1-Architecture-and-Threat-Modeling.md` (19 reqs)
+        - [ ] `0x11-V2-Build-Deployment-and-Environment-Hardening.md` (29 reqs)
+        - [ ] `0x12-V3-Data-Storage-and-Protection.md` (20 reqs)
+        - [ ] `0x13-V4-Code-Quality-and-Exploit-Mitigation.md` (35 reqs)
+        - [ ] `0x14-V5-Cryptography.md` (20 reqs)
+        - [ ] `0x15-V6-Network-Communication.md` (13 reqs)
+        - [ ] `0x91-Appendix-B_References.md` & `0x92-Appendix-C_Contributors.md`
+        - [ ] Local validation passed (`python 5.0/tools/translation_validation/validate_translation.py --translated-folder <lang>`)
+        - [ ] Peer review completed by a second native speaker
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Terminology References / Notes
+      description: Share national cybersecurity glossaries, style conventions, or coordination notes for your language community.
+      placeholder: "e.g., OQLF / Canadian Centre for Cyber Security glossary, ANSSI, INCIBE, IPA, etc."
+    validations:
+      required: false

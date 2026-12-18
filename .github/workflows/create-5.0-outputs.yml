@@ -1,0 +1,63 @@
+name: Generate 5.0 Multi-Language Outputs
+
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: 'Languages to build (space-separated, e.g., "en fr-ca"). Leave empty to build all in 5.0/languages.txt.'
+        required: false
+        default: ''
+        type: string
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: 'Languages to build (space-separated, e.g., "en fr-ca"). Leave empty to build all in 5.0/languages.txt.'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches:
+      - 'v5.*'
+    paths:
+      - '5.0/**'
+      - 'docker/**'
+      - 'Makefile'
+      - '.github/workflows/create-5.0-outputs.yml'
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  prepare_outputs:
+    runs-on: ubuntu-latest
+    name: Generate 5.0 outputs
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (or pull) the document builder image
+        run: docker pull ghcr.io/owasp/tcasvs/documentbuilder:latest || docker build --pull --tag ghcr.io/owasp/tcasvs/documentbuilder:latest ./docker
+
+      - name: Verify requirements and translations
+        env:
+          LANGS: ${{ inputs.languages || github.event.inputs.languages || '' }}
+        run: make verify LANGS="$LANGS"
+
+      - name: Build all 5.0 outputs
+        env:
+          LANGS: ${{ inputs.languages || github.event.inputs.languages || '' }}
+        run: make 5.0 FORMATS=all LANGS="$LANGS"
+
+      - name: Upload 5.0 multi-language artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: tcasvs-5.0-outputs
+          path: 5.0/dist/

@@ -5,14 +5,16 @@
 # correct pandoc, LaTeX packages, and pinned fonts.
 #
 # Usage:
-#   make 5.0                 # build all output formats for English
-#   make 5.0 FORMATS=pdf     # build only the PDF
-#   make verify              # parse-check the requirements
-#   make 5.0-clean           # remove build/ and dist/
+#   make 5.0                      # build all output formats for languages in 5.0/languages.txt
+#   make 5.0 LANGS="en fr-ca"     # build specific language(s)
+#   make 5.0 FORMATS=pdf          # build only the PDF
+#   make verify                   # parse-check & validate requirements
+#   make verify LANGS=fr-ca       # validate a specific translation
+#   make 5.0-clean                # remove build/ and dist/
 #
 
 FORMATS ?= all
-LANGS ?= en
+LANGS ?=
 IMAGE := ghcr.io/owasp/tcasvs/documentbuilder:latest
 
 MOUNTS = -v "$(CURDIR)/5.0:/data" -v "$(CURDIR)/docker:/scripts"
@@ -28,11 +30,11 @@ all: 5.0
 
 verify: docker
 	docker run --rm --user $$(id -u):$$(id -g) $(MOUNTS) \
-		-e "TARGET=verify" $(IMAGE)
+		-e "TARGET=verify" -e "LANGS=$(LANGS)" $(IMAGE)
 
 5.0-clean: docker
 	docker run --rm --user $$(id -u):$$(id -g) $(MOUNTS) \
-		-e "TARGET=clean" $(IMAGE)
+		-e "TARGET=clean" -e "LANGS=$(LANGS)" $(IMAGE)
 
 docker:
 	docker pull $(IMAGE) || docker build --pull --tag $(IMAGE) --network host docker
