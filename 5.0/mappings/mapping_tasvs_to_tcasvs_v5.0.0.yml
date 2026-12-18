@@ -544,6 +544,12 @@ new-V2.4.7:
   cwe: 732
   rationale: "Gap: open IPC objects allow local privilege escalation"
 
+new-V2.4.8:
+  action: add
+  tcasvs-id: V2.4.8
+  cwe: 602
+  rationale: "Gap: Issue #19 / ASVS 8.3.1; client-side feature flags must not substitute for trusted-boundary authorization or be overridden by unprivileged users"
+
 tasvs-crypto-1-1:
   action: rename
   tcasvs-id: V5.6.1

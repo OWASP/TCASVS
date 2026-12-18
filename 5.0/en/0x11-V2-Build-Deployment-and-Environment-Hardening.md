@@ -59,6 +59,7 @@ This section addresses runtime privilege minimization, process isolation, and pr
 | V2.4.5 | Verify that configuration files, registry keys, and local databases used by the application are protected with restrictive ACLs preventing modification by non-administrative users. | 1 | New |
 | V2.4.6 | Verify that the application implements sandboxing or process isolation for components that handle untrusted input (e.g., file parsers, protocol handlers, plugin hosts), limiting access to the filesystem, network, and system APIs. | 2 | New |
 | V2.4.7 | Verify that named pipes, shared memory segments, and other OS IPC objects created by the application use restrictive security descriptors that prevent connection or modification by unauthorized processes. | 2 | New |
+| V2.4.8 | Verify that feature flags and client-side configuration toggles are not relied upon to enforce authorization, entitlements, or security controls, that privileged actions and restricted functionality are enforced at a trusted boundary (backend service or privileged local daemon), and that administrator-managed security flags cannot be overridden by unprivileged users via local configuration, environment variables, or command-line arguments. | 1 | New |
 
 ## References
 
