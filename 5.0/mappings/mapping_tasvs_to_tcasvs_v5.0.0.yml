@@ -176,7 +176,7 @@ tasvs-code-3-4:
   action: rename
   tcasvs-id: V4.6.3
   cwe: 1078
-  notes: Reworded for specificity; L1 baseline since modern SAST is accessible
+  notes: Reworded for specificity; raised L1→L2 as pipeline maturity control per Issue #17/#18
 
 tasvs-code-3-5:
   action: rename

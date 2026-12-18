@@ -13,9 +13,9 @@
 | FFI | Foreign Function Interface — a mechanism allowing code in one language to call code written in another language. |
 | HSM | Hardware Security Module — a physical computing device that safeguards and manages cryptographic keys. |
 | IPC | Inter-Process Communication — mechanisms for processes to communicate and synchronize with each other. |
-| L1 | TCASVS Level 1 — Baseline security requirements applicable to all thick client applications. |
-| L2 | TCASVS Level 2 — Standard security for applications handling sensitive data. |
-| L3 | TCASVS Level 3 — Advanced security for applications in hostile environments. |
+| L1 | TCASVS Level 1 — Critical first-layer security baseline and starting point for all thick client applications, prioritized by risk reduction and low barrier to entry. |
+| L2 | TCASVS Level 2 — Standard security target that most thick client applications should strive to achieve, covering comprehensive defenses against common and moderately complex threats. |
+| L3 | TCASVS Level 3 — Advanced defense-in-depth security assurance for high-value applications or those operating in hostile local environments. |
 | NX | No-Execute — a hardware-level feature marking memory pages as non-executable. |
 | PIE | Position-Independent Executable — an executable binary that can be loaded at any memory address. |
 | SBOM | Software Bill of Materials — a formal record of the components and dependencies in a software product. |

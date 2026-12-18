@@ -10,11 +10,11 @@ This section addresses the integrity of the build pipeline and third-party depen
 
 | # | Description | Level | Source |
 |---|-------------|:-----:|--------|
-| V2.1.1 | Verify that the application build and deployment processes are automated using CI/CD pipelines with integrity-protected build environments, producing reproducible artifacts. | 1 | TASVS |
+| V2.1.1 | Verify that the application build and deployment processes are automated using CI/CD pipelines with integrity-protected build environments, producing reproducible artifacts. | 2 | TASVS |
 | V2.1.2 | Verify that the application and all dependencies can be re-deployed from automated scripts or restored from backups within a documented recovery timeframe. | 2 | TASVS |
 | V2.1.3 | Verify that production builds exclude all unnecessary features, sample code, documentation, test utilities, and development configurations. | 1 | TASVS |
 | V2.1.4 | Verify that all third-party components are sourced from pre-defined, trusted, and continuously maintained repositories with integrity verification of downloaded artifacts. | 1 | TASVS |
-| V2.1.5 | Verify that a Software Bill of Materials (SBOM) is maintained for all third-party libraries in use, including transitive dependencies, and is updated on each release. | 1 | TASVS |
+| V2.1.5 | Verify that a Software Bill of Materials (SBOM) is maintained for all third-party libraries in use, including transitive dependencies, and is updated on each release. | 2 | TASVS |
 | V2.1.6 | Verify that production builds do not contain debug symbols, verbose error strings, or embedded developer credentials. | 1 | New |
 | V2.1.7 | Verify that released binaries and installers are code-signed with a valid, non-expired certificate, and that the signing key is protected by hardware (HSM or equivalent). | 2 | New |
 | V2.1.8 | Verify that the build system is protected against dependency confusion attacks by pinning dependencies with integrity hashes and using private registry priority for internal packages. | 2 | New |

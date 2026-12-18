@@ -51,7 +51,7 @@ Many thick clients depend on network-based license validation to enforce access 
 
 | # | Description | Level | Source |
 |---|-------------|:-----:|--------|
-| V6.5.1 | Verify that license validation communications are performed over authenticated, encrypted channels and include replay protection (e.g., nonces or timestamps). | 1 | New |
+| V6.5.1 | Verify that license validation communications are performed over authenticated, encrypted channels and include replay protection (e.g., nonces or timestamps). | 2 | New |
 | V6.5.2 | Verify that the thick client handles license server unavailability securely without exposing premium functionality or bypassing access controls during the outage. | 2 | New |
 
 ## References
