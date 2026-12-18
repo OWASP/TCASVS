@@ -14,8 +14,12 @@ Licensed under MIT. See tcasvs.py for full license text.
 """
 
 import argparse
+import sys
 from tcasvs import TCASVS
 from cyclonedx import CycloneDX
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 parser = argparse.ArgumentParser(description="Export TCASVS requirements.")
 parser.add_argument(
@@ -37,7 +41,7 @@ if args.verify_only:
         print(m.verify_json(m.to_json()))
 else:
     if args.format == "csv":
-        print(m.to_csv())
+        print(m.to_csv(), end="")
     elif args.format == "xml":
         print(m.to_xml())
     elif args.format == "json_flat":

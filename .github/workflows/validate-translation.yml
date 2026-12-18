@@ -1,0 +1,52 @@
+name: Validate TCASVS Translation
+
+on:
+  pull_request:
+    paths:
+      - '5.0/**'
+      - '!5.0/en/**'
+      - '!5.0/docs_*/**'
+      - '!5.0/images/**'
+      - '!5.0/mappings/**'
+      - '!5.0/templates/**'
+      - '.github/workflows/validate-translation.yml'
+  workflow_dispatch:
+    inputs:
+      translated_folder:
+        description: "Locale folder inside 5.0/ to validate (e.g., 'fr-ca', 'es'). Leave blank to validate all translations."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install export dependencies
+        run: pip install dicttoxml2
+
+      - name: Run translation validation
+        env:
+          TARGET_LOCALE: ${{ github.event.inputs.translated_folder }}
+        run: |
+          if [ -n "$TARGET_LOCALE" ]; then
+            python 5.0/tools/translation_validation/validate_translation.py --translated-folder "$TARGET_LOCALE"
+            cd 5.0 && python tools/export.py --verify-only --format json --language "$TARGET_LOCALE"
+            python tools/export.py --verify-only --format csv --language "$TARGET_LOCALE"
+          else
+            python 5.0/tools/translation_validation/validate_translation.py --all
+          fi

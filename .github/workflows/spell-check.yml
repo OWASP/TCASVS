@@ -5,14 +5,20 @@ on:
     branches:
       - main
     paths:
-      - '**/*.md'
+      - '*.md'
+      - '5.0/en/**/*.md'
+      - '5.0/docs_en/**/*.md'
+      - '5.0/mappings/**/*.md'
       - '.github/workflows/spell-check.yml'
       - '.github/workflows/config/**'
   pull_request:
     branches:
       - main
     paths:
-      - '**/*.md'
+      - '*.md'
+      - '5.0/en/**/*.md'
+      - '5.0/docs_en/**/*.md'
+      - '5.0/mappings/**/*.md'
       - '.github/workflows/spell-check.yml'
       - '.github/workflows/config/**'
   workflow_dispatch:
@@ -36,5 +42,5 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Run cspell on Markdown files
-        run: npx --yes cspell@10 --no-progress --config .github/workflows/config/cspell.json "**/*.md"
+      - name: Run cspell on English Markdown files
+        run: npx --yes cspell@10 --no-progress --config .github/workflows/config/cspell.json "*.md" "5.0/en/**/*.md" "5.0/docs_en/**/*.md" "5.0/mappings/**/*.md"

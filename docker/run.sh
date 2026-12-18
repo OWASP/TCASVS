@@ -6,6 +6,10 @@
 #
 set -e
 
+if [ -n "$LANGS" ]; then
+  export SELECTED_LANGS="$LANGS"
+fi
+
 case "$TARGET" in
   verify)
     make verify
@@ -14,9 +18,6 @@ case "$TARGET" in
     make clean
     ;;
   5.0 | "")
-    if [ -n "$LANGS" ]; then
-      export SELECTED_LANGS="$LANGS"
-    fi
     make "${FORMATS:-all}"
     ;;
   *)

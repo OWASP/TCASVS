@@ -56,6 +56,32 @@ When modifying requirements in a PR, include change tags in the PR description:
 4. Run markdown lint before submitting (see `.markdownlint.jsonc`).
 5. One logical change per PR — don't mix requirement changes with formatting fixes.
 
+## Translations
+
+We welcome community translations of TCASVS 5.0 to make thick client security verification accessible worldwide! Following the [OWASP ASVS translation model](https://github.com/OWASP/ASVS/blob/master/CONTRIBUTING.md#translations), we **only accept Markdown-based translations** (never preformatted Word or PDF files) so every language stays version-controlled, machine-exportable, and structurally verifiable.
+
+### Branching Strategy (`main` vs Static Version Branch)
+
+- The `main` branch is the bleeding-edge English (`5.0/en/`) workspace where ongoing requirement updates occur.
+- Translations target the **static `v5.0` release branch**, where `5.0/en/` is frozen at a stable release baseline so translators do not have to chase moving English wording while translating.
+
+### How to Start or Join a Translation
+
+1. **Search open issues first**: Check [translation issues](https://github.com/OWASP/TCASVS/issues?q=is%3Aissue+label%3Atranslation) to see whether a translation for your language or regional variant is already completed or in progress. If an issue exists, comment there to join the team, claim chapters, or volunteer as a peer reviewer.
+2. **Open a Translation Tracking Issue**: If your language is not yet listed, open a new issue using the **Translation Proposal / Coordination** template before starting work so other native speakers in the OWASP community can collaborate with you.
+3. **Use lowercase BCP-47 locale folder names**: Copy `5.0/en/` to `5.0/<lang>/` on a fork of the `v5.0` branch using a lowercase ISO 639-1 code (for example `es`, `de`, `ja`, `ko`) or a lowercase hyphenated regional tag when regional terminology differs (for example `fr-ca`, `pt-br`, `zh-cn`, `zh-tw`).
+4. **Preserve filenames and table invariants**:
+   - Keep **exact English filenames** (`0x00-Header.yaml`, `0x01-Frontispiece.md`, `0x10-V1-Architecture-and-Threat-Modeling.md`, etc.).
+   - Translate prose, headings (keeping `V1`, `V1.1` prefixes), table headers (`| # | Description | Niveau | Source |`), and the **Description** column only.
+   - Keep **ID** (`V1.2.3`), **Level** (`1`, `2`, `3`), and **Source** (`TASVS`, `New`) columns identical to `5.0/en/`, and preserve blank-line positions so automated parity checks pass.
+5. **Run automated validation locally**: Before opening a Pull Request, run the validation script from the repository root:
+
+```bash
+python 5.0/tools/translation_validation/validate_translation.py --translated-folder <lang>
+```
+
+6. **Open a Pull Request against the `v5.0` branch**: Link your tracking issue in the PR description. Automated CI (`Validate TCASVS Translation`) will verify file completeness, Markdown structure, and 1:1 requirement parity. Once reviewed (ideally with a second native-speaking reviewer), project leaders will merge the translation, add `<lang>` to `5.0/languages.txt`, generate the PDF/DOCX/CSV/JSON/CycloneDX artifacts, and credit all translators in Appendix C and `README.md`.
+
 ## Code of Conduct
 
 All contributors must abide by the [OWASP Code of Conduct](https://owasp.org/www-policy/operational/code-of-conduct).

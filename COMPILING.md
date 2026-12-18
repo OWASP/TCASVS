@@ -21,25 +21,32 @@ docker run --rm -v "$(pwd):/data" pandoc/extra:latest \
   --defaults=defaults.yaml -o TCASVS_5.0.0_en.pdf
 ```
 
-### Using Make (when available)
+### Using Make (Docker-backed, Recommended Locally)
 
 ```bash
-make
+make 5.0                      # Build all output formats for languages in 5.0/languages.txt
+make 5.0 LANGS="en fr-ca"     # Build specific language(s)
+make 5.0 FORMATS=pdf          # Build only PDF
+make verify                   # Parse-check requirements and validate translations
 ```
 
 ## Output Formats
 
-The build system generates:
+The build system generates per-language outputs in `5.0/dist/<lang>/`:
 - **PDF** — For reading and distribution
+- **DOCX** — Editable Word format for review workflows
 - **CSV** — For importing into testing tools and spreadsheets
-- **JSON** — For programmatic consumption and tooling integration
+- **JSON / Flat JSON / XML** — For programmatic consumption and tooling integration
+- **CycloneDX JSON** — Standards BOM representation for compliance tooling
 
 ## Folder Structure
 
 ```
 5.0/
-├── en/           ← Markdown source files (edit these)
+├── languages.txt ← Space-separated list of active locale codes (e.g., en fr-ca)
+├── en/           ← Canonical English Markdown source files
+├── <lang>/       ← Community translations on the static v5.0 branch (e.g., fr-ca/)
 ├── mappings/     ← ID mapping from old TASVS to TCASVS
 ├── templates/    ← LaTeX and Word templates for PDF/DOCX generation
-└── tools/        ← Build scripts (export.py, cyclonedx.py, etc.)
+└── tools/        ← Build & translation validation scripts (export.py, cyclonedx.py, translation_validation/)
 ```

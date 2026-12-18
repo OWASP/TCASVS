@@ -19,7 +19,7 @@ cd ../
 make
 ```
 
-Output files will be placed in `dist/`. See [COMPILING.md](../../COMPILING.md) for full instructions.
+Output files will be placed in `dist/en/` (or `dist/<lang>/` when building translations). See [COMPILING.md](../../COMPILING.md) for full instructions.
 
 ## Note
 

@@ -58,36 +58,93 @@ class TCASVS:
         }
         self.flat_requirements = []
 
+        self._parse_metadata()
         self._parse_version()
         self._parse_chapters()
 
-    def _parse_version(self):
-        """Extract version from the Frontispiece file."""
+    def get_prefix(self):
+        """Return localized chapter/requirement prefixes when needed (ASVS convention)."""
+        prefix_char1 = prefix_char2 = "V"
+        prefix_char1_b = ""
+        lang_code = os.path.basename(os.path.normpath(self.language)).lower()
+        if lang_code == "ar":
+            prefix_char1 = "ت"
+            prefix_char1_b = ":"
+            prefix_char2 = "ق"
+        return prefix_char1, prefix_char2, prefix_char1_b
+
+    def _is_english(self):
+        lang_code = os.path.basename(os.path.normpath(self.language)).lower()
+        return lang_code == "en"
+
+    def _parse_metadata(self):
+        """Extract localized Name and Description for non-English translations."""
+        if self._is_english():
+            return
+
+        header_path = os.path.join(self.language, "0x00-Header.yaml")
+        title_regex = re.compile(r'^\s*title:\s*"?([^"\r\n]+)"?\s*$')
+        if os.path.exists(header_path):
+            with open(header_path, encoding="utf8") as f:
+                for line in f:
+                    m = title_regex.match(line)
+                    if m:
+                        self.standard["Name"] = m.group(1).strip()
+                        break
+
         frontispiece = os.path.join(self.language, "0x01-Frontispiece.md")
-        version_regex = re.compile(r"Version\s+(([\d.]+){3})")
         if os.path.exists(frontispiece):
             with open(frontispiece, encoding="utf8") as f:
-                for line in f:
-                    m = version_regex.search(line)
-                    if m:
-                        self.standard["Version"] = m.group(1)
-                        break
+                content = f.read()
+            # Capture the first paragraph under the first level-2 section (About the Standard)
+            about_match = re.search(r"^##\s+[^\r\n]+\r?\n\r?\n([^\r\n#]+)", content, re.MULTILINE)
+            if about_match:
+                self.standard["Description"] = about_match.group(1).strip()
+
+    def _parse_version(self):
+        """Extract version from Frontispiece, falling back to English if localized."""
+        candidates = [os.path.join(self.language, "0x01-Frontispiece.md")]
+        parent_dir = os.path.dirname(os.path.abspath(self.language))
+        en_fallback = os.path.join(parent_dir, "en", "0x01-Frontispiece.md")
+        if en_fallback not in candidates:
+            candidates.append(en_fallback)
+
+        version_regex = re.compile(r"Version\s+(\d+(?:\.\d+){2})", re.IGNORECASE)
+        semver_line_regex = re.compile(r"\b(\d+\.\d+\.\d+)\b")
+
+        for path in candidates:
+            if not os.path.exists(path):
+                continue
+            with open(path, encoding="utf8") as f:
+                text = f.read()
+            m = version_regex.search(text)
+            if not m:
+                m = semver_line_regex.search(text)
+            if m:
+                self.standard["Version"] = m.group(1)
+                return
 
     def _parse_chapters(self):
         """Parse all chapter files matching the 0xNN-V pattern."""
+        prefix_char1, prefix_char2, prefix_char1_b = self.get_prefix()
+        ch_prefix_pattern = f"(?:V|{re.escape(prefix_char1)})"
+        req_prefix_pattern = f"(?:V|{re.escape(prefix_char2)})"
+
         # Regex for the TCASVS table format:
         # | V1.2.3 | Description text | 1 | TASVS |
         req_regex = re.compile(
-            r"^\|\s*V([\d.]+)\s*\|"       # ID (e.g., V1.2.3)
-            r"\s*(.*?)\s*\|"               # Description
-            r"\s*([123]?)\s*\|"           # Level (1, 2, 3, or blank)
+            rf"^\|\s*{req_prefix_pattern}([\d.]+)\s*\|"  # ID (e.g., V1.2.3)
+            r"\s*(.*?)\s*\|"                             # Description
+            r"\s*([123]?)\s*\|"                         # Level (1, 2, 3, or blank)
         )
 
-        chapter_heading_regex = re.compile(r"^#\s+V(\d+)\s+(.*)")
-        section_regex = re.compile(r"^##\s+V(\d+)\.(\d+)\s+[—–-]\s+(.*)")
+        chapter_heading_regex = re.compile(
+            rf"^#\s+{ch_prefix_pattern}(\d+){re.escape(prefix_char1_b)}\s+(.*)"
+        )
+        section_regex = re.compile(rf"^##\s+{req_prefix_pattern}(\d+)\.(\d+)\s+[—–-]\s+(.*)")
         # Also match section headings without dash: ## V2.1 Section Name
-        section_regex_alt = re.compile(r"^##\s+V(\d+)\.(\d+)\s+(.*)")
-        filename_regex = re.compile(r"0x\d{2}-(V(\d+))-(.*)")
+        section_regex_alt = re.compile(rf"^##\s+{req_prefix_pattern}(\d+)\.(\d+)\s+(.*)")
+        filename_regex = re.compile(r"0x\d{2}-(V(\d+))-(.*)\.md$")
 
         for file in sorted(os.listdir(self.language)):
             if not re.match(r"0x\d{2}-V", file):
@@ -188,7 +245,7 @@ class TCASVS:
     def to_csv(self):
         """Export as CSV."""
         si = StringIO()
-        writer = csv.writer(si)
+        writer = csv.writer(si, lineterminator="\n")
         writer.writerow([
             "chapter_id", "chapter_name", "section_id", "section_name",
             "req_id", "req_description", "level1", "level2", "level3",
