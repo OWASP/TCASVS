@@ -610,6 +610,12 @@ new-V5.3.3:
   cwe: 326
   rationale: "Gap: ASVS 11.2.3"
 
+new-V5.3.4:
+  action: add
+  tcasvs-id: V5.3.4
+  cwe: 323
+  rationale: "Gap: ASVS 11.3.4; prevents nonce/IV reuse across operations or restarts"
+
 new-V5.4.2:
   action: add
   tcasvs-id: V5.4.2
@@ -627,6 +633,12 @@ new-V5.5.4:
   tcasvs-id: V5.5.4
   cwe: 316
   rationale: "Gap: thick-client-specific"
+
+new-V5.5.5:
+  action: add
+  tcasvs-id: V5.5.5
+  cwe: 916
+  rationale: "Gap: ASVS 11.4.4; requires approved password-based KDF with salt and work factor"
 
 new-V5.6.2:
   action: add
